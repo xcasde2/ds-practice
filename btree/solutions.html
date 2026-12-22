@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>B树插入与删除 · 动画解析</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>B 树插入与删除 · 动画解析</h1><p>点击“▶ 播放”自动演示，也可以单步前进/后退，或拖动进度条。</p>
+<a href="../index.html" style="margin-right:8px">← T0/T1 总练习</a><a href="questions.html">← 返回题目</a></header>
+<main>
+<div class="legend"><i style="border-color:#1c7ed6;background:#a5d8ff"></i>本步涉及的结点<i style="border-color:#e03131;background:#ffc9c9"></i>上溢/下溢（不合法）<i style="border-color:#fcc419;background:#ffe066"></i>关键字高亮</div>
+<div id="list"></div>
+</main>
+<script src="btree.js"></script>
+<script>
+var list=document.getElementById('list');
+QUESTIONS.forEach(function(q){
+  var steps=BT.simulate(q.m,q.tree,q.ops);
+  var c=document.createElement('div');c.className='card';c.id='q'+q.id;
+  c.innerHTML='<h2>第 '+q.id+' 题 <span class="tag '+q.type+'">'+(q.type==='ins'?'插入':'删除')+'</span><span class="tag m">'+q.m+' 阶</span> '+q.title+'</h2>'+
+    '<p>'+q.desc.replace(/<br>.*$/,'')+'</p>'+
+    '<div class="scroll"><div class="st"></div></div>'+
+    '<div class="ctrl"><button class="first">⏮</button><button class="prev">◀ 上一步</button><button class="play">▶ 播放</button><button class="next">下一步 ▶</button><button class="last">⏭</button>'+
+    '<input type="range" min="0" max="'+(steps.length-1)+'" value="0"><select class="spd"><option value="3200">慢</option><option value="2200" selected>中</option><option value="1200">快</option></select></div>'+
+    '<div class="cap"></div><details><summary>展开文字解析（可点击跳转）</summary><ol class="list"></ol></details>';
+  list.appendChild(c);
+  var stage=new BT.Stage(c.querySelector('.st'),steps,q.m), cur=0, timer=null;
+  var cap=c.querySelector('.cap'),rng=c.querySelector('input'),playBtn=c.querySelector('.play'),ol=c.querySelector('.list');
+  var lastOp='';
+  steps.forEach(function(s,i){var li=document.createElement('li');
+    var head=s.op!==lastOp?'<b>【'+s.op+'】</b> ':'';lastOp=s.op;
+    li.innerHTML=head+s.text;li.onclick=function(){stop();go(i)};ol.appendChild(li);});
+  function go(i){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    stage.render(cur);var s=steps[cur];
+    cap.className='cap '+s.kind;
+    cap.innerHTML='<span class="num">'+(cur+1)+' / '+steps.length+'</span><span class="op">'+s.op+'</span>'+s.text;
+    rng.value=cur;
+    [].forEach.call(ol.children,function(li,k){li.className=k===cur?'cur':''});
+  }
+  function stop(){clearInterval(timer);timer=null;playBtn.textContent='▶ 播放'}
+  function play(){
+    if(cur>=steps.length-1)go(0);
+    playBtn.textContent='⏸ 暂停';
+    timer=setInterval(function(){if(cur>=steps.length-1){stop();return}go(cur+1)},+c.querySelector('.spd').value);
+  }
+  playBtn.onclick=function(){timer?stop():play()};
+  c.querySelector('.spd').onchange=function(){if(timer){stop();play()}};
+  c.querySelector('.next').onclick=function(){stop();go(cur+1)};
+  c.querySelector('.prev').onclick=function(){stop();go(cur-1)};
+  c.querySelector('.first').onclick=function(){stop();go(0)};
+  c.querySelector('.last').onclick=function(){stop();go(steps.length-1)};
+  rng.oninput=function(){stop();go(+rng.value)};
+  go(0);
+});
+if(location.hash){var e=document.querySelector(location.hash);if(e)e.scrollIntoView();}
+</script></body></html>

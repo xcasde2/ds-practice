@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>B树插入与删除 · 练习题</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>B 树插入与删除 · 练习题</h1><p>共 8 题：插入 4 题，删除 4 题。先自己在纸上画一画，再去看带动画的解析。</p>
+<a href="../index.html" style="margin-right:8px">← T0/T1 总练习</a><a href="solutions.html">前往解析（动画）→</a></header>
+<main>
+<div class="rules"><h3>约定</h3><ul>
+<li><b>m 阶 B 树</b>：每个结点最多 m 个孩子（m−1 个关键字）；除根外非叶结点至少 ⌈m/2⌉ 个孩子，即每个非根结点至少 ⌈m/2⌉−1 个关键字；所有叶子在同一层。</li>
+<li><b>插入</b>：先插入叶子；若关键字个数超过 m−1（上溢），取第 ⌈m/2⌉ 个关键字上移到父结点，其左右两半分裂成两个结点；可能连锁分裂直至根。</li>
+<li><b>删除</b>：若关键字在非叶结点，用它的<b>直接后继</b>（右子树最小关键字）代替，转化为删叶子；若叶子下溢：<b>优先向左兄弟借，其次向右兄弟借</b>（借时经父结点“转一圈”），都借不了则<b>优先与左兄弟合并</b>（无左兄弟则与右兄弟），父结点的分隔关键字下移，必要时向上继续调整。</li>
+</ul></div>
+<div id="list"></div>
+</main>
+<script src="btree.js"></script>
+<script>
+var list=document.getElementById('list');
+QUESTIONS.forEach(function(q){
+  var c=document.createElement('div');c.className='card';
+  c.innerHTML='<h2>第 '+q.id+' 题 <span class="tag '+q.type+'">'+(q.type==='ins'?'插入':'删除')+'</span><span class="tag m">'+q.m+' 阶</span> '+q.title+'</h2>'+
+   '<p>'+q.desc+'</p><div class="scroll"><div class="st"></div></div>'+
+   '<p class="hint">'+(q.tree?'初始 B 树如上图。':'初始为空树。')+'</p><a class="btn" href="solutions.html#q'+q.id+'">查看第 '+q.id+' 题解析 →</a>';
+  list.appendChild(c);
+  if(q.tree){var st=new BT.Stage(c.querySelector('.st'),[{tree:q.tree,hl:[],text:''}],q.m);st.render(0);}
+  else c.querySelector('.scroll').style.display='none';
+});
+</script></body></html>
